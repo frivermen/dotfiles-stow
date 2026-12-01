@@ -14,10 +14,10 @@ shopt -s checkjobs
 alias bs='cat ~/.bash_history | grep'
 alias feh='feh -d.Z $@'
 alias mount='udisksctl mount -b'
-alias cp='rsync -avP'
-alias mv='rsync -avP --remove-source-files'
-alias cp-orig=/usr/bin/cp
-alias mv-orig=/usr/bin/mv
+#alias cp='rsync -avP'
+#alias mv='rsync -avP --remove-source-files'
+#alias cp-orig=/usr/bin/cp
+#alias mv-orig=/usr/bin/mv
 alias can='tail -n +1 $@'
 
 source /etc/profile.d/bash_completion.sh
