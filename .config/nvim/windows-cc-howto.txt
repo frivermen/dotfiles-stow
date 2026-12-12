@@ -1,0 +1,92 @@
+УСТАНОВКА TREE-SITTER-ПАРСЕРОВ В NEOVIM (WINDOWS) С НУЛЯ
+=========================================================
+
+1. УСТАНОВИТЬ ZIG ЧЕРЕЗ WINGET
+   winget install zig.zig
+   Проверка: открыть НОВЫЙ терминал, выполнить zig version — должна вывестись версия.
+   (Fallback, если winget пакет не нашёл: скачать zip с ziglang.org, добавить папку в PATH.)
+
+2. СОЗДАТЬ ОБЁРТКУ zigcc.c
+   Zig не умеет таргет pc-windows-msvc без Windows SDK и не понимает форму --target= —
+   обёртка исправляет оба дефекта. Сохранить, например, в C:\Users\user\zigcc.c:
+
+   #include <stdlib.h>
+   #include <string.h>
+   #include <stdio.h>
+
+   int main(int argc, char **argv) {
+       const char *bad = "pc-windows-msvc";
+       size_t blen = strlen(bad);
+       size_t len = 64;
+       for (int i = 1; i < argc; i++) len += strlen(argv[i]) + 8;
+
+       char *cmd = malloc(len);
+       strcpy(cmd, "zig cc");
+
+       for (int i = 1; i < argc; i++) {
+           char *a = argv[i];
+           strcat(cmd, " ");
+           if (strncmp(a, "--target=", 9) == 0) {
+               strcat(cmd, "-target ");
+               a += 9;
+           }
+           char *p = strstr(a, bad);
+           if (p) {
+               strncat(cmd, a, p - a);
+               strcat(cmd, "windows-gnu");
+               strcat(cmd, p + blen);
+           } else {
+               strcat(cmd, a);
+           }
+       }
+       return system(cmd);
+   }
+
+3. СОБРАТЬ ОБЁРТКУ И ПОЛОЖИТЬ РЯДОМ С ZIG.EXE
+   zig cc zigcc.c -o zigcc.exe
+   copy zigcc.exe (Split-Path (Get-Command zig).Source) zigcc.exe
+
+4. ПРОВЕРИТЬ КОМПИЛЯЦИЮ
+   "int foo(void){return 42;}" | Out-File -Encoding ascii test.c
+   zigcc -O2 -shared --target=x86_64-pc-windows-msvc -o test.dll test.c
+   Должна появиться test.dll.
+   Если «unknown clang option: --target» — запускается старый exe:
+   проверить Get-Command zigcc -All и удалить лишние копии.
+
+5. СДЕЛАТЬ CC ГЛОБАЛЬНОЙ
+   [Environment]::SetEnvironmentVariable('CC', (Get-Command zigcc).Source, 'User')
+   Открыть новое окно терминала и проверить: $env:CC
+
+6. ПОПРАВИТЬ init.lua
+   В Neovim 0.12 встроены парсеры: c, lua, markdown, markdown_inline,
+   vim, vimdoc, query, diff. Список сократить до отсутствующих:
+
+   local parsers = { 'bash', 'html', 'luadoc' }
+   -- require('nvim-treesitter').install(parsers)  -- можно закомментировать: ставите вручную
+
+7. УСТАНОВИТЬ ПАРСЕРЫ
+   nvim
+   и внутри: :TSInstall bash html luadoc
+
+8. ТИПОВЫЕ ОШИБКИ И РЕШЕНИЯ
+
+   «program not found»
+     Компилятор не найден: задать CC полным путём или проверить PATH;
+     переменную и nvim держать в одном окне терминала.
+
+   «LibCStdLibHeaderNotFound»
+     В команде остался msvc-таргет: обёртка не переписала его на windows-gnu,
+     проверить файл из шага 2.
+
+   «unknown clang option: --target»
+     Работает старая версия обёртки: пересобрать по шагам 2–3.
+
+   «curl: (35) Connection was reset»
+     Сеть режет соединение с GitHub: повторить :TSInstall, либо задать прокси
+     перед запуском nvim:
+       $env:HTTPS_PROXY = "socks5://адрес:порт"
+       $env:HTTP_PROXY = "socks5://адрес:порт"
+     (форма socks5h:// надёжнее — резолвит имена через прокси).
+
+   «no input files»
+     Нормальный ответ zigcc без аргументов, не ошибка.
