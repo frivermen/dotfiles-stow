@@ -27,7 +27,10 @@ RED='\[\e[01;31m\]'
 RESET='\[\e[00m\]'
 # if root ? set red : set green
 (( EUID == 0 )) && MAIN=$RED || MAIN=$GREEN
+PROMPT_DIRTRIM=2
 PS1='[\t] '$MAIN'[\u] '$RESET'in '$MAIN'[\w]\n \$ '$RESET
+trap '[[ "$PROMPT_COMMAND" != *"$BASH_COMMAND"* ]] && printf "\033]0;%s\007" "${BASH_COMMAND%% *}"' DEBUG
+
 if [ -d "$HOME/bin" ] ; then
     PATH="$HOME/bin:$PATH"
 fi

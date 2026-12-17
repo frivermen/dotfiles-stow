@@ -1,27 +1,22 @@
 default partial alphanumeric_keys
 xkb_symbols "us" {
+    name[Group1] = "EN";
     include "us(basic)"
     include "level3(ralt_switch)"
 
-    // Клавиша ` / ё:
-    // 1: точка (.), 2 (Shift): тильда (~), 3 (AltGr): обратная кавычка (`)
+    key.type[Group1] = "FOUR_LEVEL";
     key <TLDE> { [ period, asciitilde, grave, grave ] };
-
-    // Клавиша t / е:
-    // 1: t, 2 (Shift): T, 3 (AltGr): ё, 4 (AltGr+Shift): Ё
     key <AD05> { [ t, T, Cyrillic_io, Cyrillic_IO ] };
 };
 
 partial alphanumeric_keys
 xkb_symbols "ru" {
+    name[Group1] = "RU";
     include "ru(winkeys)"
     include "level3(ralt_switch)"
 
-    // Клавиша ` / ё:
-    // 1: точка (.), 2 (Shift): тильда (~), 3 (AltGr): обратная кавычка (`)
+    key.type[Group1] = "FOUR_LEVEL";
     key <TLDE> { [ period, asciitilde, grave, grave ] };
-
-    // Клавиша t / е:
-    // 1: е, 2 (Shift): Е, 3 (AltGr): ё, 4 (AltGr+Shift): Ё
     key <AD05> { [ Cyrillic_ie, Cyrillic_IE, Cyrillic_io, Cyrillic_IO ] };
 };
+
